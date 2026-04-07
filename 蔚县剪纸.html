@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蔚县剪纸·纸界 (Paper-World: Yuxian)</title>
+    <style>
+        /* ========================================================
+           全局变量与基础样式 (Global Styles)
+           ======================================================== */
+        :root {
+            --bg-rice-paper: #F9F6F0; 
+            --primary-vermilion: #D2352B; 
+            --primary-dark: #8B1A14;
+            --text-dark: #2C2C2C;
+            --text-gray: #666666;
+            --glass-bg: rgba(255, 255, 255, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --color-indigo: #2E5B88; 
+            --color-gamboge: #E8A34A; 
+            --color-carmine: #9E2A2B;
+            --success-color: #4CAF50;
+            --warning-color: #FFC107;
+            --error-color: #F44336;
+            --font-size-normal: 1rem;
+            --font-size-large: 1.1rem;
+            --font-size-xlarge: 1.2rem;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang SC", "Microsoft YaHei", "Noto Serif SC", serif;
+            background-color: var(--bg-rice-paper);
+            color: var(--text-dark);
+            background-image: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.06"/%3E%3C/svg%3E');
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-thumb { background: rgba(210, 53, 43, 0.5); border-radius: 4px; }
+
+        /* ========================================================
+           导航栏 (Navigation)
+           ======================================================== */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(249, 246, 240, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(210, 53, 43, 0.1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary-vermilion);
+            letter-spacing: 3px;
+            text-shadow: 1px 1px 2px rgba(210, 53, 43, 0.2);
+            cursor: pointer;
+        }
+
+        .nav-links { display: flex; gap: 2.5rem; }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            font-size: 1.05rem;
+            position: relative;
+            padding-bottom: 5px;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: 0;
+            left: 50%;
+            background-color: var(--primary-vermilion);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-links a:hover, .nav-links a.active { color: var(--primary-vermilion); }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+
+        /* 页面切换控制 */
+        .page-section {
+            display: none; /* 默认隐藏所有页面 */
+            flex: 1;
+            padding: 7rem 5% 5rem;
+            animation: fadeIn 0.5s ease;
+        }
+        .page-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            color: var(--primary-vermilion);
+            text-align: center;
+            margin-bottom: 0.5rem;
+            letter-spacing: 2px;
+        }
+        .section-title::after {
+            content: '♦';
+            display: block;
+            font-size: 1rem;
+            margin-top: 10px;
+            opacity: 0.5;
+        }
+
+        /* ========================================================
+           首屏：光影窗棂 (Hero Section)
+           ======================================================== */
+        #home {
+            height: 100vh;
+            padding: 0;
+            overflow: hidden;
+            perspective: 1000px;
+        }
+        
+        /* 修复首页无法隐藏的问题：仅在有 active 类时才设置为 flex */
+        #home.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ========================================================
+           首页设计 (Homepage Design)
+           ======================================================== */
+        .home-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .hero-main {
+            display: flex;
+            gap: 3rem;
+            align-items: flex-start;
+            justify-content: space-between;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .home-features {
+            position: relative;
+            overflow: hidden;
+            margin-top: 1rem;
+            padding: 1rem 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-scroll-container {
+            display: flex;
+            transition: transform 0.5s ease;
+            gap: 1.5rem;
+        }
+        
+        .feature-card {
+            flex: 0 0 300px;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-card .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-vermilion);
+        }
+        
+        .feature-card h3 {
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .feature-card p {
+            color: var(--text-gray);
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+        
+        .scroll-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+        
+        .scroll-btn:hover {
+            background: var(--primary-vermilion);
+            color: white;
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .left-btn {
+            left: 10px;
+        }
+        
+        .right-btn {
+            right: 10px;
+        }
+        
+        .hero-content {
+            padding: 3rem 1rem 1rem 1rem;
+            text-align: center;
+        }
+        
+        .main-title {
+            font-size: 4.5rem;
+            font-weight: bold;
+            color: var(--primary-vermilion);
+            margin: 0 0 1rem 0;
+            line-height: 1.1;
+            letter-spacing: 0.2rem;
+            text-shadow: 3px 3px 20px rgba(210, 53, 43, 0.3);
+        }
+        
+        .main-subtitle {
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            margin: 0 0 3rem 0;
+            letter-spacing: 2px;
+            font-weight: 300;
+        }
+        
+        .hero-features {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            flex: 1;
+            max-width: 450px;
+            margin-right: 2rem;
+        }
+        
+        .feature-item {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            border: 1px solid rgba(210, 53, 43, 0.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-item h3 {
+            color: var(--primary-vermilion);
+            margin: 0 0 0.5rem 0;
+            font-size: 1.1rem;
+        }
+        
+        .feature-item p {
+            color: var(--text-gray);
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .hero-cta {
+            display: flex;
+            gap: 1.5rem;
+        }
+        
+        .cta-button {
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--primary-vermilion);
+            color: white;
+            box-shadow: 0 8px 20px rgba(210, 53, 43, 0.3);
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(210, 53, 43, 0.4);
+        }
+        
+        .cta-button.secondary {
+            background: transparent;
+            color: var(--primary-vermilion);
+            border: 2px solid var(--primary-vermilion);
+            box-shadow: none;
+        }
+        
+        .cta-button.secondary:hover {
+            background: var(--primary-vermilion);
+            color: white;
+        }
+        
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .paper-cut-art {
+            position: relative;
+            width: 400px;
+            height: 400px;
+            border: 8px solid var(--primary-vermilion);
+            border-radius: 28px;
+            overflow: hidden;
+            background: var(--bg-rice-paper);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+        
+        .hero-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        /* ========================================================
+           相关资源链接样式 (Related Links Styles)
+           ======================================================== */
+        .related-links {
+            width: 100%;
+            margin-top: 0.5rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            border: 2px solid rgba(210, 53, 43, 0.1);
+        }
+        
+        .related-links h3 {
+            color: var(--primary-vermilion);
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: bold;
+        }
+        
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .link-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+            border: 2px solid transparent;
+        }
+        
+        .link-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-vermilion);
+        }
+        
+        .link-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .link-item:hover .link-icon {
+            transform: scale(1.1);
+        }
+        
+        .link-item h4 {
+            color: var(--text-dark);
+            margin: 0 0 0.5rem 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .link-item p {
+            color: var(--text-gray);
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* ========================================================
+           历史传承页面样式 (History Page Styles)
+           ======================================================== */
+        .history-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .timeline-scroll {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 3rem;
+        }
+        
+        .timeline-track {
+            display: flex;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 2rem;
+            padding: 2rem 0;
+        }
+        
+        .timeline-milestone {
+            flex: 0 0 400px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.4s ease;
+            cursor: pointer;
+        }
+        
+        .timeline-milestone:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
+        }
+        
+        .milestone-content {
+            padding: 2rem;
+        }
+        
+        .milestone-year {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-vermilion);
+            margin-bottom: 1rem;
+            text-align: center;
+            padding: 0.5rem;
+            background: rgba(210, 53, 43, 0.1);
+            border-radius: 25px;
+            display: inline-block;
+            margin-left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .milestone-card h3 {
+            color: var(--primary-vermilion);
+            margin: 1rem 0;
+            font-size: 1.4rem;
+            text-align: center;
+        }
+        
+        .milestone-card p {
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+        
+        .milestone-image {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .milestone-image img {
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timeline-milestone:hover .milestone-image img {
+            transform: scale(1.05);
+        }
+        
+        .history-interactive {
+            margin-top: 4rem;
+        }
+        
+        .year-selector {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+        
+        .year-btn {
+            padding: 0.8rem 1.5rem;
+            background: white;
+            border: 2px solid var(--primary-vermilion);
+            border-radius: 30px;
+            color: var(--primary-vermilion);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .year-btn:hover, .year-btn.active {
+            background: var(--primary-vermilion);
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .culture-highlights h3 {
+            color: var(--primary-vermilion);
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+        
+        .highlight-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .highlight-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            border: 2px solid transparent;
+        }
+        
+        .highlight-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary-vermilion);
+        }
+        
+        .highlight-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .highlight-card:hover .highlight-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .highlight-card h4 {
+            color: var(--primary-vermilion);
+            margin: 0 0 1rem 0;
+            font-size: 1.2rem;
+        }
+        
+        .highlight-card p {
+            color: var(--text-gray);
+            margin: 0;
+            font-size: 0.9rem;
+        }
+
+        /* ========================================================
+           工艺流程页面样式 (Process Page Styles)
+           ======================================================== */
+        .process-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .process-carousel {
+            position: relative;
+            height: 500px;
+            perspective: 1000px;
+            margin-bottom: 3rem;
+        }
+        
+        .process-card {
+            position: absolute;
+            width: 650px;
+            height: 450px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .process-card.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) rotateY(0deg);
+            z-index: 10;
+        }
+        
+        .process-card.prev {
+            opacity: 0.5;
+            visibility: visible;
+            transform: translate(-120%, -50%) rotateY(20deg) scale(0.8);
+            z-index: 5;
+        }
+        
+        .process-card.next {
+            opacity: 0.5;
+            visibility: visible;
+            transform: translate(20%, -50%) rotateY(-20deg) scale(0.8);
+            z-index: 5;
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #fff8f8 0%, #fff0f0 100%);
+            flex-direction: row;
+            align-items: stretch;
+            padding: 2rem;
+        }
+        
+        .process-card.flipped {
+            transform: translate(-50%, -50%) rotateY(180deg);
+        }
+        
+        .step-icon {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .card-front h3 {
+            color: var(--primary-vermilion);
+            margin: 0 0 1rem 0;
+            font-size: 1.8rem;
+        }
+        
+        .card-front p {
+            color: var(--text-gray);
+            margin: 0 0 2rem 0;
+            font-size: 1.1rem;
+        }
+        
+        .card-arrow {
+            font-size: 2rem;
+            color: var(--primary-vermilion);
+            animation: bounce 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(10px); }
+        }
+        
+        .card-back h3 {
+            color: var(--primary-vermilion);
+            margin: 0 0 1.5rem 0;
+            font-size: 1.6rem;
+        }
+        
+        .card-back p {
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin: 0 0 1rem 0;
+            text-align: justify;
+            padding: 0 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .process-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .control-btn {
+            padding: 1rem 2rem;
+            background: var(--primary-vermilion);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            background: #c42a20;
+            transform: translateY(-2px);
+        }
+        
+        .control-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .step-indicators {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .indicator {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid var(--primary-vermilion);
+            color: var(--primary-vermilion);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .indicator.active {
+            background: var(--primary-vermilion);
+            color: white;
+            transform: scale(1.2);
+        }
+        
+        .tools-showcase {
+            margin-top: 4rem;
+        }
+        
+        .tools-showcase h3 {
+            color: var(--primary-vermilion);
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+            text-align: center;
+        }
+        
+        .tools-3d {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            perspective: 1000px;
+        }
+        
+        .tool-3d-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transform-style: preserve-3d;
+            animation: slideInUp 0.8s ease-out forwards;
+            opacity: 0;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px) rotateX(20deg);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) rotateX(0);
+            }
+        }
+        
+        .tool-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tool-3d-card h4 {
+            color: var(--primary-vermilion);
+            margin: 0 0 1rem 0;
+            font-size: 1.2rem;
+        }
+        
+        .tool-3d-card p {
+            color: var(--text-gray);
+            margin: 0 0 1rem 0;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .tool-3d-card img {
+            border-radius: 10px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            max-height: 80px;
+            object-fit: contain;
+        }
+        
+        .tool-3d-card:hover img {
+            transform: scale(1.1);
+        }
+
+        /* ========================================================
+           AI 交互工坊 (AI Interactive Lab) & 课程列表
+           ======================================================== */
+        .ai-dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1fr;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel-container {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1rem;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            position: relative;
+        }
+
+        .video-wrapper {
+            position: relative;
+            height: 450px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .panel-label {
+            position: absolute; top: 1.5rem; left: 1.5rem; background: rgba(255,255,255,0.85);
+            padding: 0.5rem 1.2rem; border-radius: 30px; font-size: 0.85rem; font-weight: bold; z-index: 10;
+        }
+
+        /* 课程列表样式 */
+        .course-list {
+            height: 450px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        .course-list h3 { margin-top: 0; color: var(--primary-dark); font-size: 1.2rem; margin-bottom: 1rem;}
+        .course-item {
+            background: white; padding: 1rem; border-radius: 12px; margin-bottom: 1rem;
+            border-left: 4px solid #ddd; cursor: pointer; transition: all 0.3s;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .course-item:hover, .course-item.active { border-left-color: var(--primary-vermilion); transform: translateX(5px); }
+        .course-item h4 { margin: 0 0 0.5rem 0; font-size: 1rem; color: var(--text-dark); }
+        .course-item p { margin: 0; font-size: 0.8rem; color: var(--text-gray); }
+
+        .ai-scanline {
+            position: absolute; top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(to right, transparent, #00FF00, transparent);
+            box-shadow: 0 0 15px #00FF00; animation: scan 3s infinite linear; opacity: 0.7;
+        }
+        @keyframes scan { 0% { top: 0; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+        /* ========================================================
+           大师传承：点染实验室 (Master's Hub)
+           ======================================================== */
+        .dyeing-lab-container {
+            display: flex; gap: 3rem; background: rgba(255,255,255,0.6); padding: 2.5rem;
+            border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.05); max-width: 1000px; margin: 0 auto;
+        }
+        .canvas-area { flex: 3; background: var(--bg-rice-paper); border: 2px dashed #ccc; border-radius: 12px; height: 500px; display: flex; justify-content: center; align-items: center; position: relative; cursor: crosshair; overflow: hidden;}
+        .palette-area { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; padding-left: 2rem; border-left: 1px solid rgba(0,0,0,0.1); height: 500px; overflow-y: auto; }
+        .color-item { display: flex; align-items: center; gap: 1rem; cursor: pointer; padding: 0.5rem; border-radius: 50px; transition: background 0.3s; }
+        .color-dot { width: 45px; height: 45px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.15); transition: transform 0.3s; }
+        .color-item.active .color-dot { transform: scale(1.2); border-color: var(--text-dark); }
+        
+        .carp-svg { width: 350px; height: 350px; filter: drop-shadow(5px 5px 10px rgba(0,0,0,0.1)); }
+        .dyeable-path { fill: #ffffff; stroke: var(--primary-vermilion); stroke-width: 3; transition: fill 1.5s, filter 1.5s; }
+        .dyed { filter: drop-shadow(0px 0px 4px currentcolor); }
+
+        /* ========================================================
+           虚拟博物馆 & 3D赏析 (Virtual Museum)
+           ======================================================== */
+        .museum-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 3rem; max-width: 1400px; margin: 0 auto;
+        }
+        .artwork-card {
+            background: white; padding: 1rem; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); position: relative; overflow: hidden;
+        }
+        .frame {
+            border: 8px solid var(--primary-vermilion); padding: 0; background: var(--bg-rice-paper); display: flex; justify-content: center; align-items: center; height: 300px; transition: transform 0.5s ease; border-radius: 16px; overflow: hidden;
+        }
+        .paper-cut-mock {
+            width: 100px; height: 100px; background: var(--primary-vermilion);
+            mask: radial-gradient(circle at center, transparent 20%, black 21%);
+            -webkit-mask: radial-gradient(circle at 20% 20%, transparent 15%, black 16%), radial-gradient(circle at center, black 100%, black 100%);
+            transform: rotate(45deg);
+        }
+        .artwork-info {
+            position: absolute; bottom: -100%; left: 0; width: 100%; height: 100%;
+            background: rgba(210, 53, 43, 0.95); color: white; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 2rem; box-sizing: border-box; transition: bottom 0.4s;
+        }
+        .artwork-card:hover .frame { transform: scale(1.05); }
+        .artwork-card:hover .artwork-info { bottom: 0; }
+        .btn-view3d { margin-top: 1rem; padding: 0.5rem 1rem; border: 1px solid white; background: transparent; color: white; border-radius: 20px; cursor: pointer;}
+        .btn-view3d:hover { background: white; color: var(--primary-vermilion); }
+
+        /* 3D 赏析模态框 */
+        .modal-3d {
+            display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center; flex-direction: column;
+            perspective: 1500px;
+        }
+        .modal-3d.show { display: flex; animation: fadeIn 0.3s; }
+        .close-btn {
+            position: absolute; top: 30px; right: 40px; color: white; font-size: 2rem; cursor: pointer; border: none; background: transparent; transition: transform 0.3s;
+        }
+        .close-btn:hover { transform: rotate(90deg); color: var(--primary-vermilion); }
+        
+        .scene-3d {
+            width: 50vw; height: 50vh; transform-style: preserve-3d; transition: transform 0.1s; cursor: grab;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .scene-3d:active { cursor: grabbing; }
+        
+        /* 3D剪纸模型 (多层叠加产生厚度感) */
+        .paper-model {
+            width: 300px; height: 300px; position: relative; transform-style: preserve-3d;
+        }
+        .paper-layer {
+            position: absolute; width: 100%; height: 100%; background: var(--primary-vermilion);
+            -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="black" stroke-width="8"/><polygon points="50,20 60,80 20,40 80,40 40,80" fill="black"/></svg>') center/cover;
+            mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="black" stroke-width="8"/><polygon points="50,20 60,80 20,40 80,40 40,80" fill="black"/></svg>') center/cover;
+        }
+        .layer-1 { transform: translateZ(0px); filter: drop-shadow(2px 2px 5px rgba(0,0,0,0.5)); }
+        .layer-2 { transform: translateZ(-1px); background: #b02720; }
+        .layer-3 { transform: translateZ(-2px); background: #8B1A14; }
+
+        .modal-tips { color: rgba(255,255,255,0.7); margin-top: 30px; letter-spacing: 2px; pointer-events: none;}
+
+        /* ========================================================
+           匠心社区 (Community)
+           ======================================================== */
+        .community-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .community-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .tab-btn {
+            padding: 0.8rem 1.2rem;
+            border: none;
+            border-radius: 20px;
+            background: #f0f0f0;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-btn.active {
+            background: var(--primary-vermilion);
+            color: white;
+        }
+        
+        .create-post-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 20px;
+            background: var(--primary-vermilion);
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .create-post-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .community-container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .community-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .post-card {
+            background: white;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #ccc;
+        }
+        
+        .avatar.small {
+            width: 30px;
+            height: 30px;
+            font-size: 0.8rem;
+        }
+        
+        .user-info h5 {
+            margin: 0;
+            font-size: 1rem;
+            color: #333;
+        }
+        
+        .user-info span {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+        
+        .post-content {
+            margin-bottom: 1rem;
+        }
+        
+        .tip-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f8f8f8;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-vermilion);
+        }
+        
+        .announcement-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #fff3cd;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .post-media {
+            margin-top: 1rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .media-item {
+            width: 100px;
+            height: 100px;
+            background: #f0f0f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-gray);
+            cursor: pointer;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            color: var(--primary-vermilion);
+        }
+        
+        .action-btn.liked {
+            color: var(--primary-vermilion);
+        }
+        
+        .count {
+            font-weight: 500;
+        }
+        
+        /* 侧边栏样式 */
+        .community-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        
+        .sidebar-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+        }
+        
+        .sidebar-section h4 {
+            margin: 0 0 1rem 0;
+            color: #333;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 0.5rem;
+        }
+        
+        .hot-topics {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        
+        .topic-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .topic-item:hover {
+            background: #f8f8f8;
+        }
+        
+        .topic-tag {
+            color: var(--primary-vermilion);
+            font-weight: 500;
+        }
+        
+        .topic-count {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+        
+        .active-users {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .user-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .user-item:hover {
+            background: #f8f8f8;
+        }
+        
+        .user-details {
+            flex: 1;
+        }
+        
+        .username {
+            display: block;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .user-level {
+            font-size: 0.7rem;
+            color: var(--primary-vermilion);
+            background: rgba(210, 53, 43, 0.1);
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+        }
+        
+        .sidebar-section.announcement {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        }
+        
+        .announcement-content {
+            text-align: center;
+        }
+        
+        .announcement-content p {
+            margin: 0 0 1rem 0;
+            font-weight: 500;
+            color: #856404;
+        }
+        
+        .announcement-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            background: var(--primary-vermilion);
+            color: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f8f8;
+            border-radius: 8px;
+        }
+        
+        .stat-number {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-vermilion);
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+        }
+        
+        /* 发布内容模态框样式 */
+        #createPostModal .modal-content {
+            max-width: 600px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-gray);
+        }
+        
+        .modal-body {
+            padding: 1rem 0;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .post-tools {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .tool-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .tool-btn:hover {
+            background: #f8f8f8;
+        }
+        
+        .btn-primary {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary-vermilion);
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .btn-secondary {
+            padding: 0.8rem 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+
+        footer { text-align: center; padding: 2rem; background: #222; color: #888; font-size: 0.9rem; margin-top: auto;}
+
+        /* ========================================================
+           用户反馈组件 (User Feedback Components)
+           ======================================================== */
+        .toast {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            animation: slideInRight 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-width: 300px;
+        }
+        .toast.success { background: var(--success-color); }
+        .toast.warning { background: var(--warning-color); color: #333; }
+        .toast.error { background: var(--error-color); }
+        .toast.info { background: var(--primary-vermilion); }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* ========================================================
+           确认对话框 (Confirmation Dialog)
+           ======================================================== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            z-index: 2500;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal.show { display: flex; animation: fadeIn 0.3s; }
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 1rem;
+            transition: all 0.3s;
+            min-width: 120px;
+        }
+        .btn-primary { background: var(--primary-vermilion); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: #f0f0f0; color: var(--text-dark); }
+        .btn-secondary:hover { background: #e0e0e0; }
+
+        /* ========================================================
+           适老化功能 (Accessibility Features)
+           ======================================================== */
+        .font-size-controls {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            z-index: 1500;
+        }
+        .font-size-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 50%;
+            background: var(--bg-rice-paper);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        .font-size-btn:hover {
+            background: var(--primary-vermilion);
+            color: white;
+        }
+
+        /* ========================================================
+           加载状态 (Loading States)
+           ======================================================== */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading { to { background-position: 200% 0; } }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="logo" onclick="switchPage('home')">蔚县剪纸·纸界</div>
+        <div class="nav-links">
+            <a href="#home" class="active" onclick="switchPage('home')">首页</a>
+            <a href="#history" onclick="switchPage('history')">历史传承</a>
+            <a href="#process" onclick="switchPage('process')">工艺流程</a>
+            <a href="#ai-lab" onclick="switchPage('ai-lab')">技艺传承工坊</a>
+            <a href="#master-hub" onclick="switchPage('master-hub')">大师传承</a>
+            <a href="#virtual-museum" onclick="switchPage('virtual-museum')">虚拟博物馆</a>
+            <a href="#community" onclick="switchPage('community')">匠心社区</a>
+        </div>
+    </nav>
+
+    <!-- 1. 首页 -->
+    <section class="page-section active" id="home">
+        <div class="home-container">
+            <div class="hero-content">
+                <div class="hero-header">
+                    <h1 class="main-title">蔚县剪纸</h1>
+                    <p class="main-subtitle">国家级非物质文化遗产 · 200余年传承技艺</p>
+                </div>
+                
+                <div class="hero-cta">
+                    <button class="cta-button" onclick="switchPage('ai-lab')">开始学习技艺</button>
+                    <button class="cta-button secondary" onclick="switchPage('virtual-museum')">欣赏精品馆藏</button>
+                </div>
+            </div>
+            
+            <div class="hero-main">
+                <div class="hero-visual">
+                    <div class="paper-cut-art">
+                        <img src="image/喜上眉梢.png" alt="喜上眉梢" class="hero-image">
+                    </div>
+                </div>
+                
+                <div class="hero-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">✂️</div>
+                        <h3>精湛刀工</h3>
+                        <p>阴刻为主，阳刻为辅，线条细腻流畅</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🎨</div>
+                        <h3>点染工艺</h3>
+                        <p>"三分刻七分染"是蔚县剪纸的核心技艺，刻制仅占三成功夫，染色则占七成。艺人使用毛笔蘸取传统矿物颜料，采用点染、晕染、套染等技法，使色彩过渡自然，富有层次感。这种独特的染色工艺赋予剪纸作品鲜艳生动的艺术效果，是蔚县剪纸区别于其他剪纸流派的重要特征。</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📜</div>
+                        <h3>文化传承</h3>
+                        <p>承载着丰富的民俗文化和历史记忆</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="home-features">
+                <button class="scroll-btn left-btn" onclick="scrollFeatures(-1)">‹</button>
+                <div class="feature-scroll-container" id="featureScrollContainer">
+                    <div class="feature-card">
+                        <div class="feature-icon">👨‍🎨</div>
+                        <h3>代表性传承人</h3>
+                        <p>王老赏、周兆明、周淑英等国家级传承人，致力于蔚县剪纸技艺的保护和传承</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🏆</div>
+                        <h3>经典作品</h3>
+                        <p>《穆桂英挂帅》《连年有余》《龙凤呈祥》等经典作品享誉国内外</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📚</div>
+                        <h3>文化内涵</h3>
+                        <p>融合戏曲人物、民俗风情、吉祥图案，承载着深厚的文化底蕴</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🌍</div>
+                        <h3>国际影响</h3>
+                        <p>多次参加国际展览，成为中国传统文化的重要名片</p>
+                    </div>
+                </div>
+                <button class="scroll-btn right-btn" onclick="scrollFeatures(1)">›</button>
+            </div>
+            
+            <div class="related-links">
+                <h3>相关资源链接</h3>
+                <div class="links-grid">
+                    <a href="https://www.ihchina.cn/ARTICLE/yjwh/202003/20200300002290.shtml" target="_blank" class="link-item">
+                        <div class="link-icon">🏛️</div>
+                        <h4>蔚县剪纸非遗项目</h4>
+                        <p>中国非物质文化遗产网蔚县剪纸专题页面</p>
+                    </a>
+                    <a href="https://www.hebei.com.cn/system/2024/01/25/032837522.shtml" target="_blank" class="link-item">
+                        <div class="link-icon">🎭</div>
+                        <h4>蔚县剪纸传承发展</h4>
+                        <p>河北省文化和旅游厅蔚县剪纸专题报道</p>
+                    </a>
+                    <a href="https://www.cflac.org.cn/ztbd/2023nfyztbd/nfywhyc/202306/t20230612_407886.html" target="_blank" class="link-item">
+                        <div class="link-icon">🏷️</div>
+                        <h4>蔚县剪纸艺术特色</h4>
+                        <p>中国文学艺术界联合会蔚县剪纸专题介绍</p>
+                    </a>
+                    <a href="https://www.chinaculture.org/gb/cn_whyc/2024-02/05/content_798935.htm" target="_blank" class="link-item">
+                        <div class="link-icon">🎨</div>
+                        <h4>蔚县剪纸技艺传承</h4>
+                        <p>中国文化网蔚县剪纸技艺传承专题页面</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. 历史传承 -->
+    <section class="page-section" id="history">
+        <h2 class="section-title">历史传承</h2>
+        
+        <div class="history-container">
+            <div class="timeline-scroll">
+                <div class="timeline-track">
+                    <div class="timeline-milestone" data-year="清道光年间">
+                        <div class="milestone-content">
+                            <div class="milestone-year">清道光年间</div>
+                            <div class="milestone-card">
+                                <h3>起源与发展</h3>
+                                <p>蔚县剪纸起源于清代道光年间，距今已有200多年历史。最初由民间艺人利用剪刀制作简单的窗花，用于节日装饰。</p>
+                                <div class="milestone-image">
+                                    <img src="image/1.png" alt="清代剪纸" style="max-width: 100%; border-radius: 8px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-milestone" data-year="清末民初">
+                        <div class="milestone-content">
+                            <div class="milestone-year">清末民初</div>
+                            <div class="milestone-card">
+                                <h3>技艺成熟</h3>
+                                <p>到了清末民初，蔚县剪纸技艺逐渐成熟，形成了以阴刻为主、阳刻为辅的独特风格。民间艺人开始使用刻刀代替剪刀，提高了生产效率。</p>
+                                <div class="milestone-image">
+                                    <img src="image/2.png" alt="民国剪纸" style="max-width: 100%; border-radius: 8px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-milestone" data-year="20世纪30年代">
+                        <div class="milestone-content">
+                            <div class="milestone-year">20世纪30年代</div>
+                            <div class="milestone-card">
+                                <h3>王老赏时代</h3>
+                                <p>王老赏（1890-1951）是蔚县剪纸的代表性传承人，他将戏曲人物引入剪纸艺术，开创了蔚县剪纸的新纪元。他的作品《穆桂英挂帅》等成为经典。</p>
+                                <div class="milestone-image">
+                                    <img src="image/3.png" alt="王老赏作品" style="max-width: 100%; border-radius: 8px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-milestone" data-year="新中国成立后">
+                        <div class="milestone-content">
+                            <div class="milestone-year">新中国成立后</div>
+                            <div class="milestone-card">
+                                <h3>繁荣发展</h3>
+                                <p>新中国成立后，蔚县剪纸得到了政府的重视和支持，成立了剪纸生产合作社，技艺得到了进一步发展和创新。</p>
+                                <div class="milestone-image">
+                                    <img src="image/4.png" alt="现代剪纸" style="max-width: 100%; border-radius: 8px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-milestone" data-year="2006年">
+                        <div class="milestone-content">
+                            <div class="milestone-year">2006年</div>
+                            <div class="milestone-card">
+                                <h3>非遗保护</h3>
+                                <p>蔚县剪纸被列入第一批国家级非物质文化遗产名录，得到了更好的保护和传承。</p>
+                                <div class="milestone-image">
+                                    <img src="image/5.png" alt="非遗保护" style="max-width: 100%; border-radius: 8px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-milestone" data-year="当代">
+                        <div class="milestone-content">
+                            <div class="milestone-year">当代</div>
+                            <div class="milestone-card">
+                                <h3>创新发展</h3>
+                                <p>当代蔚县剪纸在继承传统的基础上不断创新，融合现代设计元素，走向国际市场，成为中国传统文化的重要代表。</p>
+                                <div class="milestone-image">
+                                    <img src="image/6.png" alt="当代剪纸" style="max-width: 100%; border-radius: 8px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="history-interactive">
+                <div class="year-selector">
+                    <button class="year-btn" data-target="清道光年间">清道光年间</button>
+                    <button class="year-btn" data-target="清末民初">清末民初</button>
+                    <button class="year-btn" data-target="20世纪30年代">20世纪30年代</button>
+                    <button class="year-btn" data-target="新中国成立后">新中国成立后</button>
+                    <button class="year-btn" data-target="2006年">2006年</button>
+                    <button class="year-btn" data-target="当代">当代</button>
+                </div>
+                
+                <div class="culture-highlights">
+                    <h3>文化内涵</h3>
+                    <div class="highlight-grid">
+                        <div class="highlight-card" onclick="showCultureDetail('民俗文化')">
+                            <div class="highlight-icon">🏮</div>
+                            <h4>民俗文化</h4>
+                            <p>与民俗活动密切相关</p>
+                        </div>
+                        <div class="highlight-card" onclick="showCultureDetail('戏曲元素')">
+                            <div class="highlight-icon">🎭</div>
+                            <h4>戏曲元素</h4>
+                            <p>独特的戏曲剪纸风格</p>
+                        </div>
+                        <div class="highlight-card" onclick="showCultureDetail('吉祥图案')">
+                            <div class="highlight-icon">🌸</div>
+                            <h4>吉祥图案</h4>
+                            <p>丰富的吉祥寓意</p>
+                        </div>
+                        <div class="highlight-card" onclick="showCultureDetail('历史记忆')">
+                            <div class="highlight-icon">📜</div>
+                            <h4>历史记忆</h4>
+                            <p>记录社会生活变迁</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 工艺流程 -->
+    <section class="page-section" id="process">
+        <h2 class="section-title">工艺流程</h2>
+        
+        <div class="process-container">
+            <div class="process-carousel">
+                <div class="process-card" data-step="1">
+                    <div class="card-front">
+                        <div class="step-icon">🎨</div>
+                        <h3>设计图样</h3>
+                        <p>第一步：根据创作主题设计剪纸图样</p>
+                        <div class="card-arrow">→</div>
+                    </div>
+                    <div class="card-back">
+                        <div style="flex: 1; padding-right: 2rem; display: flex; flex-direction: column; justify-content: center;">
+                            <h3>设计图样</h3>
+                            <p>根据创作主题和内容，设计剪纸图样。传统题材包括戏曲人物、花鸟鱼虫、吉祥图案等。设计时要考虑阴刻和阳刻的结合，确保线条流畅，构图合理。</p>
+                        </div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                            <div class="step-image">
+                                <img src="image/7.png" alt="设计图样" style="max-width: 100%; max-height: 350px; object-fit: contain; border-radius: 8px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card" data-step="2">
+                    <div class="card-front">
+                        <div class="step-icon">📌</div>
+                        <h3>固定纸张</h3>
+                        <p>第二步：将图样固定在宣纸上</p>
+                        <div class="card-arrow">→</div>
+                    </div>
+                    <div class="card-back">
+                        <div style="flex: 1; padding-right: 2rem; display: flex; flex-direction: column; justify-content: center;">
+                            <h3>固定纸张</h3>
+                            <p>将设计好的图样放在宣纸上，用针线或订书机固定，一次可以刻制多层纸张（通常5-10层）。固定时要确保纸张平整，避免雕刻时移位。</p>
+                        </div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                            <div class="step-image">
+                                <img src="image/8.png" alt="固定纸张" style="max-width: 100%; max-height: 350px; object-fit: contain; border-radius: 8px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card" data-step="3">
+                    <div class="card-front">
+                        <div class="step-icon">✂️</div>
+                        <h3>阴刻为主</h3>
+                        <p>第三步：使用刻刀进行阴刻</p>
+                        <div class="card-arrow">→</div>
+                    </div>
+                    <div class="card-back">
+                        <div style="flex: 1; padding-right: 2rem; display: flex; flex-direction: column; justify-content: center;">
+                            <h3>阴刻为主</h3>
+                            <p>使用特制的刻刀进行阴刻，刻掉多余的部分，留下红色的图案。蔚县剪纸以阴刻为主，线条流畅细腻。阴刻时要注意刀法的运用，保持线条的连贯性。</p>
+                        </div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                            <div class="step-image">
+                                <img src="image/刻刀.png" alt="刻刀工具" style="max-width: 100%; max-height: 350px; object-fit: contain; border-radius: 8px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card" data-step="4">
+                    <div class="card-front">
+                        <div class="step-icon">✨</div>
+                        <h3>阳刻点缀</h3>
+                        <p>第四步：适当使用阳刻点缀</p>
+                        <div class="card-arrow">→</div>
+                    </div>
+                    <div class="card-back">
+                        <div style="flex: 1; padding-right: 2rem; display: flex; flex-direction: column; justify-content: center;">
+                            <h3>阳刻点缀</h3>
+                            <p>在阴刻的基础上，适当使用阳刻技法点缀细节，增强画面的层次感和立体感。阳刻可以突出主体，使画面更加生动。</p>
+                        </div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                            <div class="step-image">
+                                <img src="image/9.png" alt="阳刻点缀" style="max-width: 100%; max-height: 350px; object-fit: contain; border-radius: 8px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card" data-step="5">
+                    <div class="card-front">
+                        <div class="step-icon">🎭</div>
+                        <h3>点染上色</h3>
+                        <p>第五步：使用传统颜料点染</p>
+                        <div class="card-arrow">→</div>
+                    </div>
+                    <div class="card-back">
+                        <div style="flex: 1; padding-right: 2rem; display: flex; flex-direction: column; justify-content: center;">
+                            <h3>点染上色</h3>
+                            <p>采用"三分刻七分染"的技法，使用传统矿物颜料进行点染。包括点染、晕染、套染等多种技法。点染时要注意色彩的过渡和层次感。</p>
+                        </div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                            <div class="step-image">
+                                <img src="image/10.png" alt="点染上色" style="max-width: 100%; max-height: 350px; object-fit: contain; border-radius: 8px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="process-card" data-step="6">
+                    <div class="card-front">
+                        <div class="step-icon">🎯</div>
+                        <h3>整理装裱</h3>
+                        <p>第六步：整理装裱完成作品</p>
+                        <div class="card-arrow">→</div>
+                    </div>
+                    <div class="card-back">
+                        <div style="flex: 1; padding-right: 2rem; display: flex; flex-direction: column; justify-content: center;">
+                            <h3>整理装裱</h3>
+                            <p>完成染色后，将剪纸作品整理平整，根据需要进行装裱，成为完整的艺术品。装裱可以保护作品，延长保存时间，同时提升观赏价值。</p>
+                        </div>
+                        <div style="flex: 1; display: flex; align-items: center; justify-content: center;">
+                            <div class="step-image">
+                                <img src="image/11.png" alt="整理装裱" style="max-width: 100%; max-height: 350px; object-fit: contain; border-radius: 8px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="process-controls">
+                <button class="control-btn" id="prevStep">← 上一步</button>
+                <div class="step-indicators">
+                    <span class="indicator active" data-step="1">1</span>
+                    <span class="indicator" data-step="2">2</span>
+                    <span class="indicator" data-step="3">3</span>
+                    <span class="indicator" data-step="4">4</span>
+                    <span class="indicator" data-step="5">5</span>
+                    <span class="indicator" data-step="6">6</span>
+                </div>
+                <button class="control-btn" id="nextStep">下一步 →</button>
+            </div>
+            
+            <div class="tools-showcase">
+                <h3>传统工具展示</h3>
+                <div class="tools-3d">
+                    <div class="tool-3d-card" style="animation-delay: 0s;">
+                        <div class="tool-icon">🔪</div>
+                        <h4>刻刀</h4>
+                        <p>特制的斜口刻刀，刀刃锋利，便于精细雕刻。</p>
+                        <img src="image/刻刀.png" alt="刻刀" style="max-width: 80px;">
+                    </div>
+                    <div class="tool-3d-card" style="animation-delay: 0.2s;">
+                        <div class="tool-icon">📄</div>
+                        <h4>宣纸</h4>
+                        <p>选用质地细腻、吸水性好的宣纸，适合雕刻和染色。</p>
+                        <img src="image/皮影.png" alt="宣纸" style="max-width: 80px;">
+                    </div>
+                    <div class="tool-3d-card" style="animation-delay: 0.4s;">
+                        <div class="tool-icon">🎨</div>
+                        <h4>矿物颜料</h4>
+                        <p>传统矿物颜料包括胭脂红、靛蓝、藤黄等，色彩鲜艳持久。</p>
+                        <img src="image/雍容华贵.png" alt="矿物颜料" style="max-width: 80px;">
+                    </div>
+                    <div class="tool-3d-card" style="animation-delay: 0.6s;">
+                        <div class="tool-icon">🪵</div>
+                        <h4>蜡盘</h4>
+                        <p>用于固定纸张的蜡盘，便于雕刻操作。</p>
+                        <img src="image/猫.png" alt="蜡盘" style="max-width: 80px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. AI 交互工坊 -->
+    <section class="page-section" id="ai-lab">
+        <h2 class="section-title">AI 交互工坊</h2>
+        <div class="ai-dashboard">
+            <!-- 左侧：视频区 -->
+            <div class="panel-container">
+                <div class="video-wrapper">
+                    <span class="panel-label">🔴 大师级示范画面</span>
+                    <div style="color: #666; font-size: 1.2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; width: 100%; height: 100%;">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="playButton" style="cursor: pointer; margin-bottom: 20px;"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+                        <p style="margin-top: 10px;">当前播放：第一课 锯齿纹基础</p>
+                        <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(0,0,0,0.7); color: white; padding: 10px; display: flex; align-items: center; gap: 10px;">
+                            <button id="videoPlayBtn" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">▶</button>
+                            <div style="flex: 1; height: 4px; background: #444; border-radius: 2px; overflow: hidden;">
+                                <div id="progressBar" style="height: 100%; background: var(--primary-vermilion); width: 30%;"></div>
+                            </div>
+                            <span style="font-size: 0.8rem;">12:45</span>
+                            <button style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">🔊</button>
+                            <button style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">⛶</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 中间：课程列表 -->
+            <div class="panel-container">
+                <div class="course-list">
+                    <h3>📁 雕刻技法课程</h3>
+                    <div class="course-item active">
+                        <h4>第一课：锯齿纹基础</h4>
+                        <p>12:45 | 蔚县剪纸核心刀法</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>第二课：月牙纹的转折</h4>
+                        <p>15:20 | 表现动物羽毛与鳞片</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>第三课：阴刻与阳刻结合</h4>
+                        <p>22:10 | 复杂画面的层次感处理</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>第四课：朵朵花连刀技巧</h4>
+                        <p>18:35 | 团花图案的连续性雕刻</p>
+                    </div>
+                    <div class="course-item">
+                        <h4>第五课：人物脸谱开脸</h4>
+                        <p>25:00 | 戏曲人物精细雕刻</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：技艺讲解 -->
+            <div class="panel-container">
+                <div style="padding: 1rem;">
+                    <h3 style="color: var(--primary-dark); margin-top: 0;">🔍 技艺要点</h3>
+                    <div style="background: #f8f8f8; padding: 1rem; border-radius: 12px; margin-bottom: 1rem;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: var(--primary-vermilion);">阴刻技法</h4>
+                        <p style="margin: 0; font-size: 0.9rem; line-height: 1.5;">以阴刻为主，刻掉笔画留下空白，形成红底白纹的效果。阴刻线条流畅，适合表现细腻的细节。</p>
+                    </div>
+                    <div style="background: #f8f8f8; padding: 1rem; border-radius: 12px;">
+                        <h4 style="margin: 0 0 0.5rem 0; color: var(--primary-vermilion);">点染技巧</h4>
+                        <p style="margin: 0; font-size: 0.9rem; line-height: 1.5;">"三分刻七分染"，采用点染、晕染、套染等技法，色彩过渡自然，富有层次感。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. 大师传承（点染） -->
+    <section class="page-section" id="master-hub" style="background: white;">
+        <h2 class="section-title">蔚县剪纸点染工坊</h2>
+        <div class="dyeing-lab-container">
+            <div class="canvas-area">
+                <span style="position: absolute; top: 15px; left: 15px; color: #999;">三分刻，七分染 - 传统点染工艺体验</span>
+                <button style="position: absolute; top: 15px; right: 15px; padding: 0.5rem 1rem; background: var(--primary-vermilion); color: white; border: none; border-radius: 20px; cursor: pointer; font-size: 0.9rem;" onclick="resetDyeing()">重置点染</button>
+                <div style="position: absolute; bottom: 15px; left: 15px; background: rgba(0,0,0,0.7); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.8rem;">
+                    💡 提示：点击颜料后点击图案区域进行点染
+                </div>
+                
+                <!-- 使用真实的蔚县剪纸图案 - 牡丹 -->
+                <div style="position: relative;">
+                    <img src="image/国色天香.png" alt="国色天香" style="width: 450px; height: 450px; opacity: 0.3;">
+                    <svg class="flower-svg" viewBox="0 0 450 450" style="position: absolute; top: 0; left: 0;">
+                        <!-- 牡丹花芯 -->
+                        <circle class="dyeable-path" cx="225" cy="225" r="30" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <!-- 花瓣 - 大花瓣 -->
+                        <ellipse class="dyeable-path" cx="225" cy="100" rx="60" ry="80" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <ellipse class="dyeable-path" cx="350" cy="180" rx="60" ry="80" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <ellipse class="dyeable-path" cx="320" cy="300" rx="60" ry="80" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <ellipse class="dyeable-path" cx="120" cy="320" rx="60" ry="80" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <ellipse class="dyeable-path" cx="100" cy="180" rx="60" ry="80" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <!-- 花瓣 - 小花瓣 -->
+                        <ellipse class="dyeable-path" cx="170" cy="140" rx="40" ry="60" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <ellipse class="dyeable-path" cx="280" cy="140" rx="40" ry="60" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <ellipse class="dyeable-path" cx="280" cy="310" rx="40" ry="60" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <ellipse class="dyeable-path" cx="170" cy="310" rx="40" ry="60" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <!-- 叶子 -->
+                        <path class="dyeable-path" d="M120,225 Q180,250 220,290" stroke="none" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <path class="dyeable-path" d="M330,225 Q270,250 230,290" stroke="none" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <!-- 花蕊细节 -->
+                        <circle class="dyeable-path" cx="215" cy="215" r="8" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <circle class="dyeable-path" cx="235" cy="215" r="8" onclick="dyePath(this)" style="cursor: pointer;" />
+                        <circle class="dyeable-path" cx="225" cy="235" r="8" onclick="dyePath(this)" style="cursor: pointer;" />
+                    </svg>
+                </div>
+            </div>
+            <div class="palette-area">
+                <h3>传统矿物颜料</h3>
+                <div style="margin-bottom: 1rem; padding: 1rem; background: #f8f8f8; border-radius: 8px; font-size: 0.9rem; line-height: 1.4;">
+                    <strong>点染技巧：</strong>蔚县剪纸采用"三分刻七分染"的技法，使用天然矿物颜料进行点染，色彩过渡自然，富有层次感。
+                </div>
+                <div class="color-item active" onclick="selectColor(this, 'var(--color-carmine)')">
+                    <div class="color-dot" style="background-color: var(--color-carmine);"></div>
+                    <span>胭脂红 (Carmine)</span>
+                    <small style="display: block; font-size: 0.7rem; color: #666;">传统主色调</small>
+                </div>
+                <div class="color-item" onclick="selectColor(this, 'var(--color-indigo)')">
+                    <div class="color-dot" style="background-color: var(--color-indigo);"></div>
+                    <span>靛蓝 (Indigo)</span>
+                    <small style="display: block; font-size: 0.7rem; color: #666;">用于点缀</small>
+                </div>
+                <div class="color-item" onclick="selectColor(this, 'var(--color-gamboge)')">
+                    <div class="color-dot" style="background-color: var(--color-gamboge);"></div>
+                    <span>藤黄 (Gamboge)</span>
+                    <small style="display: block; font-size: 0.7rem; color: #666;">用于过渡</small>
+                </div>
+                <div class="color-item" onclick="selectColor(this, '#FF6B6B')">
+                    <div class="color-dot" style="background-color: #FF6B6B;"></div>
+                    <span>珊瑚红 (Coral)</span>
+                    <small style="display: block; font-size: 0.7rem; color: #666;">用于点缀</small>
+                </div>
+                <div class="color-item" onclick="selectColor(this, '#4ECDC4')">
+                    <div class="color-dot" style="background-color: #4ECDC4;"></div>
+                    <span>青绿 (Teal)</span>
+                    <small style="display: block; font-size: 0.7rem; color: #666;">用于山水</small>
+                </div>
+                <div class="color-item" onclick="selectColor(this, '#FFE066')">
+                    <div class="color-dot" style="background-color: #FFE066;"></div>
+                    <span>金黄 (Gold)</span>
+                    <small style="display: block; font-size: 0.7rem; color: #666;">用于富贵</small>
+                </div>
+                <div class="color-item" onclick="selectColor(this, '#A78BFA')">
+                    <div class="color-dot" style="background-color: #A78BFA;"></div>
+                    <span>紫罗兰 (Violet)</span>
+                    <small style="display: block; font-size: 0.7rem; color: #666;">用于装饰</small>
+                </div>
+                <div class="color-item" onclick="selectColor(this, '#F97316')">
+                    <div class="color-dot" style="background-color: #F97316;"></div>
+                    <span>赭石 (Ochre)</span>
+                    <small style="display: block; font-size: 0.7rem; color: #666;">用于人物</small>
+                </div>
+                <div style="margin-top: 2rem; padding: 1rem; background: var(--bg-rice-paper); border-radius: 8px;">
+                    <h4 style="margin: 0 0 0.5rem 0; color: var(--primary-vermilion);">点染步骤</h4>
+                    <ol style="margin: 0; padding-left: 1.5rem; font-size: 0.8rem; line-height: 1.5;">
+                        <li>选择颜料（胭脂红为主色）</li>
+                        <li>从外到内，由浅入深</li>
+                        <li>注意色彩过渡自然</li>
+                        <li>保持画面整体协调</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. 虚拟博物馆 -->
+    <section class="page-section" id="virtual-museum">
+        <h2 class="section-title">全景虚拟博物馆</h2>
+        <div class="museum-grid">
+            <div class="artwork-card">
+                <div class="frame">
+                    <img src="image/连年有余.png" alt="连年有余" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="artwork-info">
+                    <h4>《连年有余》</h4>
+                    <p>传统吉祥图案，通过莲花和鲤鱼的组合，寓意"年年有余"。</p>
+                    <button class="btn-view3d" onclick="showArtworkDetail('连年有余')">📖 作品详情</button>
+                </div>
+            </div>
+            <div class="artwork-card">
+                <div class="frame">
+                    <img src="image/一帆风顺.png" alt="一帆风顺" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="artwork-info">
+                    <h4>《一帆风顺》</h4>
+                    <p>寓意事业顺利，乘风破浪，展现传统造船工艺的精美细节。</p>
+                    <button class="btn-view3d" onclick="showArtworkDetail('一帆风顺')">📖 作品详情</button>
+                </div>
+            </div>
+            <div class="artwork-card">
+                <div class="frame">
+                    <img src="image/喜上眉梢.png" alt="喜上眉梢" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="artwork-info">
+                    <h4>《喜上眉梢》</h4>
+                    <p>喜鹊登梅，寓意吉祥喜庆，体现蔚县剪纸的细腻刀工。</p>
+                    <button class="btn-view3d" onclick="showArtworkDetail('喜上眉梢')">📖 作品详情</button>
+                </div>
+            </div>
+            <div class="artwork-card">
+                <div class="frame">
+                    <img src="image/国色天香.png" alt="国色天香" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="artwork-info">
+                    <h4>《国色天香》</h4>
+                    <p>牡丹花开，展现富贵吉祥，色彩艳丽，层次分明。</p>
+                    <button class="btn-view3d" onclick="showArtworkDetail('国色天香')">📖 作品详情</button>
+                </div>
+            </div>
+            <div class="artwork-card">
+                <div class="frame">
+                    <img src="image/彩福马.png" alt="彩福马" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="artwork-info">
+                    <h4>《彩福马》</h4>
+                    <p>马到成功，色彩丰富，展现传统生肖剪纸的特色。</p>
+                    <button class="btn-view3d" onclick="showArtworkDetail('彩福马')">📖 作品详情</button>
+                </div>
+            </div>
+            <div class="artwork-card">
+                <div class="frame">
+                    <img src="image/生肖虎.png" alt="生肖虎" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                <div class="artwork-info">
+                    <h4>《生肖虎》</h4>
+                    <p>虎虎生威，展现生肖文化与剪纸艺术的完美结合。</p>
+                    <button class="btn-view3d" onclick="showArtworkDetail('生肖虎')">📖 作品详情</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 匠心社区 -->
+    <section class="page-section" id="community" style="background: #faf8f5;">
+        <h2 class="section-title">匠心社区</h2>
+        
+        <!-- 社区功能区 -->
+        <div class="community-header">
+            <div class="community-tabs">
+                <button class="tab-btn active" data-tab="all">全部</button>
+                <button class="tab-btn" data-tab="share">传承分享</button>
+                <button class="tab-btn" data-tab="learning">学习心得</button>
+                <button class="tab-btn" data-tab="works">作品展示</button>
+                <button class="tab-btn" data-tab="discussion">技法讨论</button>
+            </div>
+            
+            <button class="create-post-btn" onclick="showCreatePostModal()">✏️ 发布内容</button>
+        </div>
+        
+        <!-- 发布内容模态框 -->
+        <div id="createPostModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>发布内容</h3>
+                    <button class="close-modal" onclick="closeCreatePostModal()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <select id="postType" style="width: 100%; padding: 0.8rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 8px;">
+                        <option value="share">传承分享</option>
+                        <option value="learning">学习心得</option>
+                        <option value="works">作品展示</option>
+                        <option value="discussion">技法讨论</option>
+                    </select>
+                    <textarea id="postContent" placeholder="分享你的内容..." rows="6" style="width: 100%; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; resize: vertical;"></textarea>
+                    <div class="post-tools" style="margin-top: 1rem; display: flex; gap: 1rem;">
+                        <button class="tool-btn">📷 上传图片</button>
+                        <button class="tool-btn">🔗 插入链接</button>
+                        <button class="tool-btn">🏷️ 添加标签</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeCreatePostModal()">取消</button>
+                    <button class="btn-primary" onclick="publishPost()">发布</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 社区动态流 -->
+        <div class="community-container">
+            <div class="community-feed">
+                <div class="post-card" data-type="share">
+                    <div class="post-header">
+                        <div class="avatar" style="background: #D2352B; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">周</div>
+                        <div class="user-info">
+                            <h5>周淑英工作室</h5><span>今天 09:30 · 传承分享</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>今天给大家分享蔚县剪纸的点染技巧。传统的点染讲究"三分刻七分染"，关键在于颜料的调配和晕染的层次。我们使用的矿物颜料需要提前调配，掌握好浓淡比例才能做出自然的过渡效果。</p>
+                        <div class="tip-box">
+                            <strong>今日技巧分享：</strong>点染时要遵循"由浅入深、由外到内"的原则，先染浅色再染深色，这样色彩过渡更自然。
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="action-btn liked" onclick="toggleLike(this)">❤️ <span class="count">256</span></button>
+                        <button class="action-btn" onclick="showComments(this)">💬 <span class="count">42</span></button>
+                        <button class="action-btn" onclick="collectPost(this)">⭐ <span class="count">89</span></button>
+                        <button class="action-btn" onclick="sharePost()">🔗 分享</button>
+                    </div>
+                </div>
+
+                <div class="post-card" data-type="learning">
+                    <div class="post-header">
+                        <div class="avatar" style="background: #2E5B88; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">李</div>
+                        <div class="user-info">
+                            <h5>剪纸学徒小李</h5><span>昨天 18:45 · 学习心得</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>今天在技艺传承工坊学习了锯齿纹的基础刀法，终于掌握了起刀和收刀的技巧！感谢王老赏大师的教学视频，让我对阴刻技法有了更深的理解。</p>
+                        <div class="post-media">
+                            <div class="media-item">✂️</div>
+                            <div class="media-item">📝</div>
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="action-btn" onclick="toggleLike(this)">🤍 <span class="count">89</span></button>
+                        <button class="action-btn" onclick="showComments(this)">💬 <span class="count">15</span></button>
+                        <button class="action-btn" onclick="collectPost(this)">⭐ <span class="count">32</span></button>
+                        <button class="action-btn" onclick="sharePost()">🔗 分享</button>
+                    </div>
+                </div>
+
+                <div class="post-card" data-type="works">
+                    <div class="post-header">
+                        <div class="avatar" style="background: #E8A34A; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">王</div>
+                        <div class="user-info">
+                            <h5>王老赏纪念馆</h5><span>3天前 · 作品展示</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>馆藏珍品《穆桂英挂帅》细节展示。这幅作品创作于1930年代，是王老赏先生的代表作之一。作品采用阴刻为主、阳刻为辅的技法，人物面部刻画传神，衣纹处理精细，展现了深厚的艺术功底。</p>
+                        <div class="tip-box">
+                            <strong>作品特点：</strong>线条流畅细腻，色彩层次丰富，构图饱满，具有强烈的装饰性和艺术感染力。
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="action-btn liked" onclick="toggleLike(this)">❤️ <span class="count">342</span></button>
+                        <button class="action-btn" onclick="showComments(this)">💬 <span class="count">56</span></button>
+                        <button class="action-btn" onclick="collectPost(this)">⭐ <span class="count">128</span></button>
+                        <button class="action-btn" onclick="sharePost()">🔗 分享</button>
+                    </div>
+                </div>
+
+                <div class="post-card" data-type="discussion">
+                    <div class="post-header">
+                        <div class="avatar" style="background: #9E2A2B; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">张</div>
+                        <div class="user-info">
+                            <h5>剪纸艺术家张老师</h5><span>1周前 · 技法讨论</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>关于蔚县剪纸的阴刻与阳刻结合技巧，我有一些心得分享。在处理复杂画面时，阴刻用于表现主体轮廓，阳刻用于点缀细节，这样可以增强画面的层次感和立体感。</p>
+                        <div class="tip-box">
+                            <strong>实践经验：</strong>先整体阴刻出轮廓，再用阳刻精细刻画细节，最后进行点染上色，这样的流程效率最高。
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="action-btn liked" onclick="toggleLike(this)">❤️ <span class="count">187</span></button>
+                        <button class="action-btn" onclick="showComments(this)">💬 <span class="count">34</span></button>
+                        <button class="action-btn" onclick="collectPost(this)">⭐ <span class="count">76</span></button>
+                        <button class="action-btn" onclick="sharePost()">🔗 分享</button>
+                    </div>
+                </div>
+
+                <div class="post-card" data-type="announcement">
+                    <div class="post-header">
+                        <div class="avatar" style="background: #4CAF50; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">活</div>
+                        <div class="user-info">
+                            <h5>活动通知</h5><span>2周前 · 官方发布</span>
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        <p>📢【活动预告】第十届蔚县剪纸艺术节将于下月举办！本次活动将展示国家级非遗传承人的最新作品，并有现场剪纸表演和互动体验。</p>
+                        <div class="announcement-box">
+                            <strong>活动时间：</strong>2026年5月15日-20日<br>
+                            <strong>活动地点：</strong>蔚县剪纸文化广场<br>
+                            <strong>参与方式：</strong>免费入场，欢迎各位剪纸爱好者参加！
+                        </div>
+                    </div>
+                    <div class="post-actions">
+                        <button class="action-btn" onclick="toggleLike(this)">🤍 <span class="count">521</span></button>
+                        <button class="action-btn" onclick="showComments(this)">💬 <span class="count">78</span></button>
+                        <button class="action-btn" onclick="collectPost(this)">⭐ <span class="count">215</span></button>
+                        <button class="action-btn" onclick="sharePost()">🔗 分享</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 社区侧边栏 -->
+            <div class="community-sidebar">
+                <!-- 热门话题 -->
+                <div class="sidebar-section">
+                    <h4>热门话题</h4>
+                    <div class="hot-topics">
+                        <div class="topic-item">
+                            <span class="topic-tag">#点染技巧</span>
+                            <span class="topic-count">128</span>
+                        </div>
+                        <div class="topic-item">
+                            <span class="topic-tag">#阴刻技法</span>
+                            <span class="topic-count">96</span>
+                        </div>
+                        <div class="topic-item">
+                            <span class="topic-tag">#传统纹样</span>
+                            <span class="topic-count">78</span>
+                        </div>
+                        <div class="topic-item">
+                            <span class="topic-tag">#创新设计</span>
+                            <span class="topic-count">65</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 活跃用户 -->
+                <div class="sidebar-section">
+                    <h4>活跃用户</h4>
+                    <div class="active-users">
+                        <div class="user-item">
+                            <div class="avatar" style="background: #D2352B; display: flex; align-items: center; justify-content: center; color: white;">周</div>
+                            <div class="user-details">
+                                <span class="username">周淑英工作室</span>
+                                <span class="user-level">传承人</span>
+                            </div>
+                        </div>
+                        <div class="user-item">
+                            <div class="avatar" style="background: #E8A34A; display: flex; align-items: center; justify-content: center; color: white;">王</div>
+                            <div class="user-details">
+                                <span class="username">王老赏纪念馆</span>
+                                <span class="user-level">机构</span>
+                            </div>
+                        </div>
+                        <div class="user-item">
+                            <div class="avatar" style="background: #9E2A2B; display: flex; align-items: center; justify-content: center; color: white;">张</div>
+                            <div class="user-details">
+                                <span class="username">剪纸艺术家张老师</span>
+                                <span class="user-level">艺术家</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 社区公告 -->
+                <div class="sidebar-section announcement">
+                    <h4>社区公告</h4>
+                    <div class="announcement-content">
+                        <p>🎉 蔚县剪纸技艺大赛即将开始，欢迎各位爱好者踊跃报名参加！</p>
+                        <button class="announcement-btn">查看详情</button>
+                    </div>
+                </div>
+                
+                <!-- 社区统计 -->
+                <div class="sidebar-section stats">
+                    <h4>社区统计</h4>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-number">1,258</span>
+                            <span class="stat-label">社区成员</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">3,652</span>
+                            <span class="stat-label">分享内容</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">8,947</span>
+                            <span class="stat-label">互动次数</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 确认对话框 -->
+    <div class="modal" id="confirmModal">
+        <div class="modal-content">
+            <h3 id="modalTitle">确认操作</h3>
+            <p id="modalMessage">您确定要执行此操作吗？</p>
+            <div class="modal-buttons">
+                <button class="btn btn-secondary" onclick="closeConfirmModal()">取消</button>
+                <button class="btn btn-primary" id="confirmBtn">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 字号调节控件 -->
+    <div class="font-size-controls">
+        <button class="font-size-btn" onclick="changeFontSize('decrease')" title="减小字号">A-</button>
+        <button class="font-size-btn" onclick="changeFontSize('reset')" title="重置字号">A</button>
+        <button class="font-size-btn" onclick="changeFontSize('increase')" title="增大字号">A+</button>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 蔚县剪纸·纸界 (Paper-World: Yuxian). All Rights Reserved.</p>
+    </footer>
+
+    <!-- 作品详情模态框 -->
+    <div class="modal" id="artworkModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <h3 id="artworkTitle">作品详情</h3>
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; align-items: start;">
+                <div style="background: var(--bg-rice-paper); padding: 2rem; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <div id="artworkIcon" style="font-size: 6rem; color: var(--primary-vermilion);"></div>
+                </div>
+                <div style="text-align: left;">
+                    <div id="artworkDescription"></div>
+                    <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                        <h4 style="color: var(--primary-vermilion); margin-bottom: 0.5rem;">创作背景</h4>
+                        <p id="artworkBackground" style="line-height: 1.6;"></p>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <h4 style="color: var(--primary-vermilion); margin-bottom: 0.5rem;">技艺特点</h4>
+                        <ul id="artworkTechniques" style="line-height: 1.6; padding-left: 1.5rem;"></ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button class="btn btn-primary" onclick="closeArtworkModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 单页路由切换功能 ---
+        function switchPage(pageId) {
+            // 显示加载动画
+            showLoadingOverlay();
+            
+            // 隐藏所有页面
+            document.querySelectorAll('.page-section').forEach(page => page.classList.remove('active'));
+            // 取消所有导航高亮
+            document.querySelectorAll('.nav-links a').forEach(link => link.classList.remove('active'));
+            
+            // 模拟页面加载延迟，增强用户体验
+            setTimeout(() => {
+                // 显示目标页面并高亮对应导航
+                document.getElementById(pageId).classList.add('active');
+                document.querySelector(`.nav-links a[href="#${pageId}"]`).classList.add('active');
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                
+                // 隐藏加载动画
+                hideLoadingOverlay();
+            }, 300);
+        }
+        
+        function getPageName(pageId) {
+            const pageNames = {
+                'home': '首页',
+                'history': '历史传承',
+                'process': '工艺流程',
+                'ai-lab': 'AI交互工坊',
+                'dye-lab': '点染工坊',
+                'virtual-museum': '虚拟博物馆',
+                'community': '匠心社区'
+            };
+            return pageNames[pageId] || pageId;
+        }
+        
+        function showLoadingOverlay() {
+            let overlay = document.getElementById('loadingOverlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'loadingOverlay';
+                overlay.innerHTML = `
+                    <div class="loading-spinner"></div>
+                    <p>加载中...</p>
+                `;
+                overlay.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(255, 255, 255, 0.9);
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    z-index: 2000;
+                    font-size: 1.2rem;
+                    color: var(--primary-vermilion);
+                `;
+                document.body.appendChild(overlay);
+            }
+            
+            const spinner = overlay.querySelector('.loading-spinner');
+            spinner.style.cssText = `
+                width: 50px;
+                height: 50px;
+                border: 4px solid rgba(210, 53, 43, 0.3);
+                border-top: 4px solid var(--primary-vermilion);
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                margin-bottom: 1rem;
+            `;
+            
+            // 添加动画样式
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes spin {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            overlay.style.display = 'flex';
+        }
+        
+        function hideLoadingOverlay() {
+            const overlay = document.getElementById('loadingOverlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+
+        // 初始化读取URL hash来渲染页面
+        window.addEventListener('load', () => {
+            const hash = window.location.hash.replace('#', '') || 'home';
+            if (document.getElementById(hash)) { switchPage(hash); }
+        });
+
+        // --- 2. 首页 3D 视差 ---
+        const pane = document.getElementById('windowPane');
+        document.getElementById('home').addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+            pane.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+        document.getElementById('home').addEventListener('mouseleave', () => {
+            pane.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
+
+        // --- 3. 点染功能 ---
+        let currentColor = 'var(--color-indigo)';
+        function selectColor(element, color) {
+            document.querySelectorAll('.color-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+            currentColor = color;
+        }
+        function dyePath(pathElement) {
+            pathElement.style.fill = currentColor;
+            pathElement.style.color = currentColor; 
+            pathElement.classList.add('dyed');
+        }
+
+        // --- 4. 社区点赞 ---
+        function toggleLike(btn) {
+            const countSpan = btn.querySelector('.count');
+            let count = parseInt(countSpan.innerText);
+            if (btn.classList.contains('liked')) {
+                btn.classList.remove('liked'); btn.innerHTML = `🤍 <span class="count">${count - 1}</span>`;
+            } else {
+                btn.classList.add('liked'); btn.innerHTML = `❤️ <span class="count">${count + 1}</span>`;
+            }
+        }
+
+        // --- 5. 作品详情功能 ---
+        const artworkModal = document.getElementById('artworkModal');
+        
+        const artworkData = {
+            '连年有余': {
+                icon: '🐟',
+                description: '<p style="line-height: 1.6;">《连年有余》是蔚县剪纸的经典吉祥图案，通过莲花和鲤鱼的组合，寓意"年年有余"，表达了人们对美好生活的向往和祝福。</p>',
+                background: '这一题材在蔚县剪纸中源远流长，体现了民间艺术与传统文化的紧密结合。作品采用对称构图，色彩鲜艳，充满喜庆氛围，是春节等传统节日的重要装饰。',
+                techniques: [
+                    '采用阴刻为主的技法，线条流畅细腻',
+                    '运用"三分刻七分染"的点染技巧，色彩层次丰富',
+                    '鲤鱼造型生动，鳞片刻画精细',
+                    '莲花与鲤鱼的组合寓意吉祥美好'
+                ]
+            },
+            '一帆风顺': {
+                icon: '⛵',
+                description: '<p style="line-height: 1.6;">《一帆风顺》展现了传统帆船在波涛中航行的壮丽景象，寓意事业顺利，乘风破浪，前程似锦。</p>',
+                background: '作品刻画了古代帆船的精美细节，展现了中国传统造船工艺的精湛技艺。蔚县剪纸艺人通过细腻的刀工，将帆船的结构和海浪的动态表现得栩栩如生。',
+                techniques: [
+                    '船体采用阳刻技法，展现结构细节',
+                    '海浪运用阴刻线条，表现动态感',
+                    '色彩搭配清新明快，体现海洋气息',
+                    '构图饱满，具有强烈的空间感'
+                ]
+            },
+            '喜上眉梢': {
+                icon: '🐦',
+                description: '<p style="line-height: 1.6;">《喜上眉梢》通过喜鹊登梅的图案，寓意吉祥喜庆，喜事临门，是传统吉祥图案的经典代表。</p>',
+                background: '喜鹊在中国传统文化中象征吉祥，梅花则代表坚韧不拔的精神。这幅作品将两者完美结合，展现了蔚县剪纸的细腻刀工和丰富的文化内涵。',
+                techniques: [
+                    '喜鹊羽毛采用细密的锯齿纹表现',
+                    '梅花运用阴刻技法，层次分明',
+                    '色彩搭配鲜艳，对比强烈',
+                    '构图巧妙，动静结合'
+                ]
+            },
+            '国色天香': {
+                icon: '🌺',
+                description: '<p style="line-height: 1.6;">《国色天香》展现了牡丹花开的富贵景象，牡丹被誉为"花中之王"，象征着富贵吉祥、繁荣昌盛。</p>',
+                background: '作品刻画了盛开的牡丹花，花瓣层次丰富，色彩艳丽。蔚县剪纸艺人通过精湛的刀工和点染技巧，将牡丹的雍容华贵表现得淋漓尽致。',
+                techniques: [
+                    '花瓣采用阴刻技法，线条流畅',
+                    '色彩过渡自然，运用晕染技巧',
+                    '花蕊刻画精细，立体感强',
+                    '构图饱满，富有装饰性'
+                ]
+            },
+            '彩福马': {
+                icon: '🐎',
+                description: '<p style="line-height: 1.6;">《彩福马》展现了骏马奔腾的雄姿，寓意马到成功，事业顺利，是传统生肖剪纸的代表作品。</p>',
+                background: '作品采用彩色点染技法，色彩丰富鲜艳。骏马的肌肉线条和动态姿态刻画得栩栩如生，展现了蔚县剪纸艺人的高超技艺。',
+                techniques: [
+                    '马的轮廓采用阴刻技法',
+                    '色彩搭配丰富，运用多种点染技法',
+                    '肌肉线条刻画精细，富有动感',
+                    '构图充满力量感和节奏感'
+                ]
+            },
+            '生肖虎': {
+                icon: '🐯',
+                description: '<p style="line-height: 1.6;">《生肖虎》展现了老虎的威猛形象，虎被誉为"百兽之王"，象征着勇气和力量，是十二生肖剪纸的重要题材。</p>',
+                background: '作品刻画了老虎的威猛神态，毛发纹理清晰可见。蔚县剪纸艺人通过细腻的刀工，将老虎的王者之气表现得栩栩如生。',
+                techniques: [
+                    '虎纹采用细密的锯齿纹表现',
+                    '眼睛刻画传神，富有灵气',
+                    '色彩搭配对比强烈，突出主体',
+                    '构图稳健，气势恢宏'
+                ]
+            }
+        };
+
+        function showArtworkDetail(title) {
+            const artwork = artworkData[title];
+            if (artwork) {
+                document.getElementById('artworkTitle').textContent = title;
+                document.getElementById('artworkIcon').textContent = artwork.icon;
+                document.getElementById('artworkDescription').innerHTML = artwork.description;
+                document.getElementById('artworkBackground').textContent = artwork.background;
+                
+                const techniquesList = document.getElementById('artworkTechniques');
+                techniquesList.innerHTML = '';
+                artwork.techniques.forEach(technique => {
+                    const li = document.createElement('li');
+                    li.textContent = technique;
+                    techniquesList.appendChild(li);
+                });
+                
+                artworkModal.classList.add('show');
+            }
+        }
+
+        function closeArtworkModal() {
+            artworkModal.classList.remove('show');
+        }
+
+        // --- 6. 用户反馈功能 ---
+        function showToast(message, type = 'success') {
+            // 移除已存在的toast
+            const existingToasts = document.querySelectorAll('.toast');
+            existingToasts.forEach(toast => toast.remove());
+            
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 7. 确认对话框功能 ---
+        const confirmModal = document.getElementById('confirmModal');
+        let confirmCallback = null;
+
+        function showConfirmModal(title, message, callback) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            confirmCallback = callback;
+            confirmModal.classList.add('show');
+        }
+
+        function closeConfirmModal() {
+            confirmModal.classList.remove('show');
+            confirmCallback = null;
+        }
+
+        document.getElementById('confirmBtn').addEventListener('click', () => {
+            if (confirmCallback) {
+                confirmCallback();
+            }
+            closeConfirmModal();
+        });
+
+        // --- 8. 字号调节功能 ---
+        let currentFontSize = 100;
+
+        function changeFontSize(action) {
+            switch(action) {
+                case 'increase':
+                    if (currentFontSize< 150) {
+                        currentFontSize += 10;
+                        document.body.style.fontSize = `${currentFontSize}%`;
+                        showToast('字号已增大', 'success');
+                    } else {
+                        showToast('已达到最大字号', 'warning');
+                    }
+                    break;
+                case 'decrease':
+                    if (currentFontSize >70) {
+                        currentFontSize -= 10;
+                        document.body.style.fontSize = `${currentFontSize}%`;
+                        showToast('字号已减小', 'success');
+                    } else {
+                        showToast('已达到最小字号', 'warning');
+                    }
+                    break;
+                case 'reset':
+                    currentFontSize = 100;
+                    document.body.style.fontSize = '100%';
+                    showToast('字号已重置', 'success');
+                    break;
+            }
+        }
+
+        // --- 9. 课程选择功能增强 ---
+        document.querySelectorAll('.course-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.course-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                const courseName = this.querySelector('h4').textContent;
+                showToast(`正在加载课程：${courseName}`, 'success');
+                
+                // 模拟课程加载
+                setTimeout(() => {
+                    document.querySelector('.video-wrapper div p').textContent = `当前播放：${courseName}`;
+                }, 800);
+            });
+        });
+
+        // --- 10. 点染功能增强 ---
+        function dyePath(pathElement) {
+            pathElement.style.fill = currentColor;
+            pathElement.style.color = currentColor; 
+            pathElement.classList.add('dyed');
+            showToast('点染成功', 'success');
+        }
+
+        // 添加重置点染功能
+        function resetDyeing() {
+            showConfirmModal('确认重置', '确定要清除所有点染效果吗？', () => {
+                document.querySelectorAll('.dyeable-path').forEach(path => {
+                    path.style.fill = '#ffffff';
+                    path.style.color = '';
+                    path.classList.remove('dyed');
+                });
+                showToast('点染效果已重置', 'success');
+            });
+        }
+
+        // --- 11. 社区互动功能增强 ---
+        function toggleLike(btn) {
+            const countSpan = btn.querySelector('.count');
+            let count = parseInt(countSpan.innerText);
+            if (btn.classList.contains('liked')) {
+                btn.classList.remove('liked');
+                btn.innerHTML = `🤍<span class="count">${count - 1}</span>`;
+                showToast('已取消点赞', 'success');
+            } else {
+                btn.classList.add('liked');
+                btn.innerHTML = `❤️<span class="count">${count + 1}</span>`;
+                showToast('点赞成功', 'success');
+            }
+        }
+        
+        // 收藏功能
+        function collectPost(btn) {
+            const countSpan = btn.querySelector('.count');
+            let count = parseInt(countSpan.innerText);
+            if (btn.classList.contains('collected')) {
+                btn.classList.remove('collected');
+                btn.innerHTML = `⭐<span class="count">${count - 1}</span>`;
+                showToast('已取消收藏', 'success');
+            } else {
+                btn.classList.add('collected');
+                btn.innerHTML = `⭐<span class="count">${count + 1}</span>`;
+                showToast('收藏成功', 'success');
+            }
+        }
+        
+        // 分享功能
+        function sharePost() {
+            if (navigator.share) {
+                navigator.share({
+                    title: '蔚县剪纸·匠心社区',
+                    text: '我在蔚县剪纸匠心社区发现了有趣的内容，快来看看吧！',
+                    url: window.location.href
+                }).then(() => {
+                    showToast('分享成功', 'success');
+                }).catch((error) => {
+                    showToast('分享失败', 'error');
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    showToast('链接已复制到剪贴板', 'success');
+                });
+            }
+        }
+        
+        // 评论功能
+        function showComments(btn) {
+            const postCard = btn.closest('.post-card');
+            const commentsSection = postCard.querySelector('.comments-section');
+            if (commentsSection) {
+                commentsSection.style.display = commentsSection.style.display === 'block' ? 'none' : 'block';
+            } else {
+                showToast('评论功能开发中', 'info');
+            }
+        }
+        
+        // 标签切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tab = this.dataset.tab;
+                    
+                    // 更新按钮状态
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // 筛选帖子
+                    const postCards = document.querySelectorAll('.post-card');
+                    postCards.forEach(card => {
+                        if (tab === 'all' || card.dataset.type === tab) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+            
+            // 热门话题点击
+            const topicItems = document.querySelectorAll('.topic-item');
+            topicItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const tag = this.querySelector('.topic-tag').innerText;
+                    showToast(`正在搜索话题：${tag}`, 'info');
+                });
+            });
+            
+            // 活跃用户点击
+            const userItems = document.querySelectorAll('.user-item');
+            userItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const username = this.querySelector('.username').innerText;
+                    showToast(`正在查看用户：${username}`, 'info');
+                });
+            });
+        });
+        
+        // 发布内容模态框功能
+        function showCreatePostModal() {
+            document.getElementById('createPostModal').style.display = 'flex';
+        }
+        
+        function closeCreatePostModal() {
+            document.getElementById('createPostModal').style.display = 'none';
+        }
+        
+        function publishPost() {
+            const postType = document.getElementById('postType').value;
+            const postContent = document.getElementById('postContent').value;
+            
+            if (!postContent.trim()) {
+                showToast('请输入内容', 'warning');
+                return;
+            }
+            
+            // 模拟发布
+            setTimeout(() => {
+                showToast('发布成功！', 'success');
+                closeCreatePostModal();
+                document.getElementById('postContent').value = '';
+            }, 1000);
+        }
+        
+        // 点击模态框外部关闭
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('createPostModal');
+            if (modal && event.target === modal) {
+                closeCreatePostModal();
+            }
+        });
+
+        // --- 12. 视频播放控制功能 ---
+        let isPlaying = false;
+        
+        document.getElementById('playButton').addEventListener('click', togglePlay);
+        document.getElementById('videoPlayBtn').addEventListener('click', togglePlay);
+
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const playButton = document.getElementById('playButton');
+            const videoPlayBtn = document.getElementById('videoPlayBtn');
+            
+            if (isPlaying) {
+                playButton.innerHTML = '<circle cx="12" cy="12" r="10"></circle><rect x="10" y="8" width="4" height="8"></rect><rect x="16" y="8" width="4" height="8"></rect>';
+                videoPlayBtn.textContent = '⏸';
+                showToast('视频开始播放', 'success');
+            } else {
+                playButton.innerHTML = '<circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon>';
+                videoPlayBtn.textContent = '▶';
+                showToast('视频已暂停', 'success');
+            }
+        }
+
+        // --- 13. 帮助引导系统 ---
+        function showHelpGuide() {
+            if (!localStorage.getItem('hasSeenGuide')) {
+                showToast('欢迎使用蔚县剪纸·纸界！点击右下角问号查看使用帮助', 'warning');
+                
+                // 创建帮助按钮
+                const helpBtn = document.createElement('button');
+                helpBtn.innerHTML = '❓';
+                helpBtn.style.cssText = `
+                    position: fixed;
+                    bottom: 100px;
+                    right: 30px;
+                    width: 50px;
+                    height: 50px;
+                    border-radius: 50%;
+                    background: var(--primary-vermilion);
+                    color: white;
+                    border: none;
+                    font-size: 1.5rem;
+                    cursor: pointer;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                    z-index: 1500;
+                `;
+                helpBtn.onclick = showHelpModal;
+                document.body.appendChild(helpBtn);
+                
+                localStorage.setItem('hasSeenGuide', 'true');
+            }
+        }
+
+        function showHelpModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 600px;">
+                    <h3>使用帮助</h3>
+                    <div style="text-align: left; line-height: 1.6;">
+                        <h4>AI交互工坊</h4>
+                        <p>• 点击课程列表选择课程学习</p>
+                        <p>• 使用播放控制按钮控制视频播放</p>
+                        <p>• AI会实时追踪您的手部动作</p>
+                        
+                        <h4>数字点染实验室</h4>
+                        <p>• 选择颜色后点击画布进行点染</p>
+                        <p>• 使用重置按钮清除所有点染效果</p>
+                        
+                        <h4>虚拟博物馆</h4>
+                        <p>• 点击作品卡片查看详情</p>
+                        <p>• 拖拽3D模型查看细节</p>
+                        
+                        <h4>匠心社区</h4>
+                        <p>• 浏览其他用户的作品和心得</p>
+                        <p>• 点赞和评论互动</p>
+                    </div>
+                    <div class="modal-buttons">
+                        <button class="btn btn-primary" onclick="this.closest('.modal').remove()">我知道了</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // --- 14. 响应式导航栏 ---
+        function setupResponsiveNav() {
+            const nav = document.querySelector('nav');
+            const navLinks = document.querySelector('.nav-links');
+            
+            // 创建移动端菜单按钮
+            const menuBtn = document.createElement('button');
+            menuBtn.innerHTML = '☰';
+            menuBtn.style.cssText = `
+                display: none;
+                background: none;
+                border: none;
+                font-size: 1.5rem;
+                color: var(--primary-vermilion);
+                cursor: pointer;
+            `;
+            nav.appendChild(menuBtn);
+
+            // 响应式处理
+            function handleResize() {
+                if (window.innerWidth< 768) {
+                    menuBtn.style.display = 'block';
+                    navLinks.style.display = 'none';
+                    navLinks.style.position = 'absolute';
+                    navLinks.style.top = '100%';
+                    navLinks.style.left = '0';
+                    navLinks.style.width = '100%';
+                    navLinks.style.background = 'white';
+                    navLinks.style.flexDirection = 'column';
+                    navLinks.style.padding = '1rem';
+                    navLinks.style.boxShadow = '0 10px 30px rgba(0,0,0,0.1)';
+                } else {
+                    menuBtn.style.display = 'none';
+                    navLinks.style.display = 'flex';
+                    navLinks.style.position = 'static';
+                    navLinks.style.background = 'none';
+                    navLinks.style.flexDirection = 'row';
+                    navLinks.style.padding = '0';
+                    navLinks.style.boxShadow = 'none';
+                }
+            }
+
+            menuBtn.addEventListener('click', () =>{
+                navLinks.style.display = navLinks.style.display === 'none' ? 'flex' : 'none';
+            });
+
+            window.addEventListener('resize', handleResize);
+            handleResize();
+        }
+
+        // --- 15. 历史传承页面交互 ---
+        let currentYearIndex = 0;
+        const years = ['清道光年间', '清末民初', '20世纪30年代', '新中国成立后', '2006年', '当代'];
+        
+        function initHistoryPage() {
+            const yearBtns = document.querySelectorAll('.year-btn');
+            yearBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetYear = this.getAttribute('data-target');
+                    scrollToYear(targetYear);
+                });
+            });
+            
+            updateYearButtons();
+            updateTimelineScroll(); // 确保初始状态居中
+        }
+        
+        function scrollToYear(targetYear) {
+            currentYearIndex = years.indexOf(targetYear);
+            updateTimelineScroll();
+            updateYearButtons();
+        }
+        
+        function updateTimelineScroll() {
+            const track = document.querySelector('.timeline-track');
+            const container = document.querySelector('.timeline-scroll');
+            const cardWidth = 400;
+            const gap = 32;
+            
+            // 计算滚动位置，使选中的卡片居中显示
+            const containerWidth = container.offsetWidth;
+            const selectedCardPosition = currentYearIndex * (cardWidth + gap);
+            const centerOffset = (containerWidth - cardWidth) / 2;
+            const scrollPosition = selectedCardPosition - centerOffset;
+            
+            // 确保滚动位置不会超出范围
+            const maxScrollPosition = (track.children.length - 1) * (cardWidth + gap) - (containerWidth - cardWidth);
+            const finalScrollPosition = Math.max(0, Math.min(scrollPosition, maxScrollPosition));
+            
+            track.style.transform = `translateX(-${finalScrollPosition}px)`;
+        }
+        
+        function updateYearButtons() {
+            const yearBtns = document.querySelectorAll('.year-btn');
+            yearBtns.forEach((btn, index) => {
+                if (index === currentYearIndex) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+        
+        function showCultureDetail(culture) {
+            const details = {
+                '民俗文化': '蔚县剪纸与当地的民俗活动密切相关，常用于春节、婚礼、寿诞等喜庆场合，承载着人们对美好生活的向往和祝福。',
+                '戏曲元素': '大量吸收戏曲人物形象，形成了独特的戏曲剪纸风格，展现了中国传统戏曲文化的魅力和艺术特色。',
+                '吉祥图案': '通过谐音、象征等手法，创造了大量吉祥图案，如"连年有余"、"喜上眉梢"、"龙凤呈祥"等，表达美好祝愿。',
+                '历史记忆': '记录了不同历史时期的社会生活和文化风貌，成为研究地方历史文化的重要资料和珍贵遗产。'
+            };
+            
+            showToast(`${culture}：${details[culture]}`, 'info');
+        }
+        
+        // --- 首页特色卡片循环滚动 ---
+        let featureCurrentIndex = 0;
+        
+        function initFeatureScroll() {
+            const container = document.getElementById('featureScrollContainer');
+            if (!container) return;
+            
+            const cards = container.querySelectorAll('.feature-card');
+            const totalCards = cards.length;
+            
+            // 复制卡片以实现无缝循环
+            cards.forEach(card => {
+                const clone = card.cloneNode(true);
+                container.appendChild(clone);
+            });
+        }
+        
+        function scrollFeatures(direction) {
+            const container = document.getElementById('featureScrollContainer');
+            if (!container) return;
+            
+            const cards = container.querySelectorAll('.feature-card');
+            const totalCards = cards.length / 2; // 原始卡片数量
+            const cardWidth = 300 + 32; // 卡片宽度 + gap
+            
+            // 更新索引
+            featureCurrentIndex = (featureCurrentIndex + direction + totalCards) % totalCards;
+            
+            // 计算滚动位置
+            const scrollPosition = -featureCurrentIndex * cardWidth;
+            container.style.transform = `translateX(${scrollPosition}px)`;
+        }
+
+        // --- 16. 工艺流程页面交互 ---
+        let currentStep = 1;
+        const totalSteps = 6;
+        
+        function initProcessPage() {
+            const cards = document.querySelectorAll('.process-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // 只有当前激活的卡片才能点击翻转，旁边的卡片不能点击
+                    if (this.classList.contains('active')) {
+                        this.classList.toggle('flipped');
+                    }
+                });
+            });
+            
+            document.getElementById('prevStep').addEventListener('click', goToPrevStep);
+            document.getElementById('nextStep').addEventListener('click', goToNextStep);
+            
+            const indicators = document.querySelectorAll('.indicator');
+            indicators.forEach(indicator => {
+                indicator.addEventListener('click', function() {
+                    const step = parseInt(this.getAttribute('data-step'));
+                    goToStep(step);
+                });
+            });
+            
+            updateProcessUI();
+        }
+        
+        function goToPrevStep() {
+            if (currentStep > 1) {
+                currentStep--;
+                updateProcessUI();
+            }
+        }
+        
+        function goToNextStep() {
+            if (currentStep< totalSteps) {
+                currentStep++;
+                updateProcessUI();
+            }
+        }
+        
+        function goToStep(step) {
+            currentStep = step;
+            updateProcessUI();
+        }
+        
+        function updateProcessUI() {
+            const cards = document.querySelectorAll('.process-card');
+            cards.forEach((card, index) =>{
+                card.classList.remove('active', 'prev', 'next', 'flipped');
+                
+                if (index === currentStep - 1) {
+                    card.classList.add('active');
+                } else if (index === currentStep - 2) {
+                    card.classList.add('prev');
+                } else if (index === currentStep) {
+                    card.classList.add('next');
+                }
+            });
+            
+            const indicators = document.querySelectorAll('.indicator');
+            indicators.forEach((indicator, index) => {
+                if (index + 1 === currentStep) {
+                    indicator.classList.add('active');
+                } else {
+                    indicator.classList.remove('active');
+                }
+            });
+            
+            document.getElementById('prevStep').disabled = currentStep === 1;
+            document.getElementById('nextStep').disabled = currentStep === totalSteps;
+        }
+
+        // 页面加载完成后初始化
+        window.addEventListener('load', () => {
+            showHelpGuide();
+            setupResponsiveNav();
+            initHistoryPage();
+            initProcessPage();
+            initFeatureScroll();
+        });
+    </script>
+</body>
+</html>

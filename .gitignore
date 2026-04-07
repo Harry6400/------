@@ -1,0 +1,73 @@
+# 操作系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 临时文件
+*.tmp
+*.temp
+.tmp/
+.temp/
+
+# 日志文件
+*.log
+logs/
+
+# 缓存文件
+.cache/
+node_modules/
+*.npmrc
+
+# 环境变量文件
+.env
+.env.local
+.env.*.local
+
+# 构建产物
+dist/
+build/
+out/
+
+# 测试文件
+coverage/
+.nyc_output/
+
+# 依赖文件
+*.lock
+package-lock.json
+yarn.lock
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+# 大型文件
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# 图像文件（如果不需要版本控制）
+# *.png
+# *.jpg
+# *.jpeg
+# *.gif
+# *.svg
+
+# 文档文件（如果不需要版本控制）
+# *.pdf
+# *.doc
+# *.docx
+# *.ppt
+# *.pptx
+
+# Trae相关文件
+.trae/
